@@ -25,19 +25,6 @@ alter table appointments
   add column razorpay_paymentid varchar(100) after razorpay_orderid,
   add column paid_at datetime after razorpay_paymentid;
 ```
-
-### Optional: remove the demo rows
-The script may have inserted demo data (admin@salon.com, customer@salon.com, sample services and staff). To start clean:
-```sql
-use salondb;
-delete from appointments;
-delete from services;
-delete from staff;
-delete from userdata  where useremail='customer@salon.com';
-delete from admindata where admin_useremail='admin@salon.com';
-```
-(Deleting the demo admin also deletes the services/staff it added, because of `on delete cascade`.)
-
 ---
 ## 3. Backend settings (`backend/.env`)
 Create it with `copy .env.example .env` (Windows) / `cp .env.example .env` (Mac/Linux) and fill in **your own** values:
@@ -107,9 +94,7 @@ Next time only: `venv\Scripts\activate` + `python app.py`, and `npm run dev`.
 4. **Customer books:** Services -> Book Now -> date + time -> Confirm -> Payment page.
 5. **Customer pays:** **Pay Online** (Razorpay) or **Pay at Salon**.
 6. **Admin manages:** Appointments -> assign staff, confirm, complete; for cash payments click **Mark paid (cash)**. Dashboard revenue updates.
-7. **Check logout/session:** Logout, then open `http://localhost:5173/dashboard` -> you are sent to `/login`.
-
-Note: like ecom037, anyone can register as Admin. If only the salon owner should be an admin, restrict the admin option before going live.
+7. **Check logout/session:** Logout, then open `http://localhost:5173/dashboard` -> you are sent to `/login`
 
 ---
 ## 6. Payments (Razorpay online + Pay at Salon)
@@ -124,7 +109,7 @@ Rules: a paid appointment cannot be cancelled online (customer contacts the salo
 Without Razorpay keys the **Pay Online** button is disabled and **Pay at Salon** still works.
 
 ---
-## 7. How login / session / logout works (same idea as ecom037)
+## 7. How login / session / logout works 
 * `POST /admin/login` or `/user/login` -> Flask stores `adminid` / `userid` in a server-side session (cookie `session`, valid 8 hours).
 * Axios uses `withCredentials: true` (`frontend/src/api.js`) so the cookie travels with every request.
 * Protected React pages (`ProtectedRoute` for admin, `UserProtectedRoute` for customer) ask the server `GET /auth/me`
