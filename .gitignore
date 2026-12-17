@@ -1,0 +1,8 @@
+node_modules/
+dist/
+venv/
+__pycache__/
+flask_session/
+.env
+backend/static/uploads/*
+!backend/static/uploads/.gitkeep
